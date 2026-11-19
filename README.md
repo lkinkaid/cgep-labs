@@ -1,6 +1,6 @@
 # CGE-P Labs - GRC Engineering Portfolio
 
-Hands-on governance, risk, and compliance engineering labs completed as part of the Certified Governance Expert - Practitioner (CGE-P) program.
+Hands-on governance, risk, and compliance engineering labs completed as part of the Certified GRC Engineer Practitioner (CGE-P) program.
 
 This repository demonstrates how traditional compliance requirements can be translated into infrastructure-as-code, policy-as-code, automated evidence collection, cryptographic chain-of-custody controls, cloud-native security monitoring, and OSCAL-based machine-readable compliance documentation.
 
