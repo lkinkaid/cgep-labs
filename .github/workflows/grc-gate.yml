@@ -2,8 +2,10 @@
 name: grc-gate
 
 on:
-  pull_request:
-    branches: [main]
+  # Temporarily manual-only while the new AWS sandbox is set up.
+  # Restore the PR trigger after verifying the sandbox OIDC role and evidence vault.
+  # pull_request:
+  #   branches: [main]
   workflow_dispatch:
 
 permissions:

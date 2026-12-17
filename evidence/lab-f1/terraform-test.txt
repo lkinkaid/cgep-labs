@@ -1,0 +1,17 @@
+Terraform 1.17.3; AWS provider 5.100.0; random provider 3.9.1
+Workspace: terraform/primitives/compliant-s3
+Command: terraform test -test-directory=f1-tests -no-color
+Plan-only tests with mocked providers; no AWS credentials or live resources.
+
+f1-tests/compliance.tftest.hcl... in progress
+  run "dev_plan_attests_baseline"... pass
+  run "prod_plan_accepts_retention_floor"... pass
+  run "reject_invalid_environment"... pass
+  run "reject_short_retention"... pass
+  run "reject_excessive_retention"... pass
+  run "reject_fractional_retention"... pass
+  run "reject_prod_short_retention"... pass
+f1-tests/compliance.tftest.hcl... tearing down
+f1-tests/compliance.tftest.hcl... pass
+
+Success! 7 passed, 0 failed.
