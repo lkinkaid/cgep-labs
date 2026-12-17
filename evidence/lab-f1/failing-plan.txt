@@ -1,0 +1,21 @@
+Terraform 1.17.3; AWS provider 5.100.0; random provider 3.9.1
+Intentional failure in a scratch copy of the F1 workspace: the
+reject_prod_short_retention scenario ran without expect_failures to show the
+diagnostic. Both providers were mocked; no live AWS plan was run. Exit code: 1.
+
+f1-tests/reject-prod.tftest.hcl... in progress
+  run "show_prod_retention_failure"... fail
+
+Error: Resource precondition failed
+
+  on main.tf line 179, in resource "aws_s3_bucket_lifecycle_configuration" "log":
+ 179:       condition     = var.environment != "prod" || var.retention_days >= 365
+    ├────────────────
+    │ var.environment is "prod"
+    │ var.retention_days is 180
+
+[AU-11] retention_days must be at least 365 when environment is prod.
+f1-tests/reject-prod.tftest.hcl... tearing down
+f1-tests/reject-prod.tftest.hcl... fail
+
+Failure! 0 passed, 1 failed.

@@ -288,6 +288,14 @@ Validation evidence:
 
 The OSCAL component references the historical signed evidence bundle generated during Lab 4.4. That lab environment was later destroyed after the configured evidence-retention period expired, so the historical S3 URI is no longer live.
 
+## Community Follow-up Labs
+
+### Lab F1 — Terraform Module Guardrails
+
+Adapted the [community F1 guide](https://github.com/GRCEngClub/cgep-community-labs/blob/main/guides/f1_terraform_module_guardrails.md) to the existing S3 primitive. Native Terraform tests verify the planned control settings and prove that invalid environments and out-of-policy audit-log expiry fail at the intended guardrail. The test workflow runs without AWS credentials or an apply.
+
+See the [control mapping and run instructions](terraform/primitives/compliant-s3/README.md), the [test results](evidence/lab-f1/terraform-test.txt), and an [example failed plan](evidence/lab-f1/failing-plan.txt) captured with mocked providers.
+
 ## End-to-End Evidence Chain
 
 The repository demonstrates a complete compliance engineering chain:
@@ -355,3 +363,5 @@ These labs reinforced several GRC engineering principles:
 This repository is a hands-on learning portfolio focused on expanding traditional GRC and cybersecurity consulting skills into GRC engineering, compliance automation, infrastructure-as-code, and policy-as-code.
 
 The goal is not simply to reproduce lab instructions, but to understand how compliance requirements can be represented, enforced, tested, and evidenced through engineering workflows.
+
+I completed the core CGE-P course labs with Zed. I’m using Delta for all five community follow-up labs (F1 through F5) to learn how AI-assisted coding works in practice: planning changes, reviewing diffs, and verifying the results with tests.

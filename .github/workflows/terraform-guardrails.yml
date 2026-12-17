@@ -1,0 +1,31 @@
+name: terraform-guardrails
+
+on:
+  pull_request:
+    paths:
+      - "terraform/primitives/compliant-s3/**"
+      - ".github/workflows/terraform-guardrails.yml"
+  workflow_dispatch:
+
+# The mocked test job only needs checkout access; it never requests an OIDC token.
+permissions:
+  contents: read
+
+jobs:
+  f1:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: terraform/primitives/compliant-s3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false -input=false
+      - run: terraform validate
+      # Keep the 1.7+ mock syntax outside the default tests/ directory so the
+      # existing cloud gate can still initialize and validate with Terraform 1.6.6.
+      - run: terraform test -test-directory=f1-tests -no-color
