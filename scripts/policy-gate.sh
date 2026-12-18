@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # scripts/policy-gate.sh
-# Usage: policy-gate.sh --workspace <path> [--policy <dir>]
+# Usage: policy-gate.sh --workspace <path> [--policy <dir>] [--evidence-dir <dir>]
 # Requires a saved tfplan inside the workspace (from terraform plan -out=tfplan).
 set -euo pipefail
 
@@ -10,13 +10,14 @@ EVIDENCE_DIR="evidence/lab-3-4"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --workspace) WORKSPACE="$2"; shift 2 ;;
-    --policy)    POLICY_DIR="$2"; shift 2 ;;
+    --workspace)    WORKSPACE="$2"; shift 2 ;;
+    --policy)       POLICY_DIR="$2"; shift 2 ;;
+    --evidence-dir) EVIDENCE_DIR="${2:?--evidence-dir requires a directory}"; shift 2 ;;
     *) echo "Unknown arg: $1" >&2; exit 2 ;;
   esac
 done
 
-[[ -z "$WORKSPACE" ]] && { echo "Usage: $0 --workspace <path>" >&2; exit 2; }
+[[ -z "$WORKSPACE" ]] && { echo "Usage: $0 --workspace <path> [--policy <dir>] [--evidence-dir <dir>]" >&2; exit 2; }
 mkdir -p "$EVIDENCE_DIR"
 
 # Write plan.json next to tfplan. Use -chdir so a relative WORKSPACE path
