@@ -296,6 +296,10 @@ Adapted the [community F1 guide](https://github.com/GRCEngClub/cgep-community-la
 
 See the [control mapping and run instructions](terraform/primitives/compliant-s3/README.md), the [test results](evidence/lab-f1/terraform-test.txt), and an [example failed plan](evidence/lab-f1/failing-plan.txt) captured with mocked providers.
 
+### Lab F2 — Brownfield Terraform Import
+
+Used the [F2 workspace and runbook](terraform/labs/f2-brownfield-s3/README.md) to adopt an existing S3 bucket without changing it, then remediate it in a separate apply. The [live evidence summary](evidence/lab-f2/summary.md) records the zero-change import, the failing and passing policy checks, and verification that the sample object survived unchanged.
+
 ## End-to-End Evidence Chain
 
 The repository demonstrates a complete compliance engineering chain:
