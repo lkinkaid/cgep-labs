@@ -1,0 +1,77 @@
+# This name is part of the AWS trust policy in state-backend/github.tf.
+name: f3-drift-detection
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 6 * * *" # 06:17 UTC; opt in only while the sandbox is live.
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: f3-drift-detection
+  cancel-in-progress: false
+
+jobs:
+  detect:
+    # Don't issue credentials for feature branches or automatically run on PRs.
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.F3_SCHEDULE_ENABLED == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.3
+          # Preserve Terraform's exit 2 and the exact JSON from terraform show.
+          terraform_wrapper: false
+
+      - name: Assume the F3 read-only role via GitHub OIDC
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          aws-region: us-east-2
+          role-to-assume: ${{ secrets.F3_AWS_ROLE_ARN }}
+          role-session-name: f3-${{ github.run_id }}-${{ github.run_attempt }}
+          allowed-account-ids: ${{ secrets.F3_SANDBOX_ACCOUNT_ID }}
+          mask-aws-account-id: true
+
+      - name: Check the deployed workload without applying changes
+        env:
+          F3_STATE_BUCKET: ${{ secrets.F3_STATE_BUCKET }}
+          TF_VAR_sandbox_account_id: ${{ secrets.F3_SANDBOX_ACCOUNT_ID }}
+        # A nonzero exit fails this step. The next two steps still run.
+        run: bash terraform/labs/f3-remote-state-drift/checks/run-drift.sh > "$RUNNER_TEMP/detector.json"
+
+      - name: Record the result even if authentication or planning failed
+        if: always()
+        run: |
+          report="$RUNNER_TEMP/detector.json"
+          if [[ ! -s "$report" ]]; then
+            echo '{"result":"error","reason":"check_not_completed"}' > "$report"
+          fi
+          jq -e '{
+            checked_at: (now | todateiso8601), controls: ["CM-3", "CM-6"],
+            commit: env.GITHUB_SHA, run_id: env.GITHUB_RUN_ID,
+            attempt: env.GITHUB_RUN_ATTEMPT, trigger: env.GITHUB_EVENT_NAME,
+            detector: .
+          }' "$report" > "$RUNNER_TEMP/f3-evidence.json"
+          case "$(jq -er .result "$report")" in
+            clean)  echo "F3 versioning baseline verified." ;;
+            drift)  echo "::error::CM-3 / CM-6: Data bucket versioning was suspended outside Terraform." ;;
+            review) echo "::error::Other changes detected. Review the plan privately." ;;
+            *)      echo "::error::F3 check failed. No compliance conclusion." ;;
+          esac
+
+      - name: Upload only the sanitized report, never the plan or state
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: drift-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/f3-evidence.json
+          if-no-files-found: error
+          retention-days: 90
