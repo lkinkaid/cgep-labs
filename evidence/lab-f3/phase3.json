@@ -1,0 +1,22 @@
+{
+  "baseline": {
+    "plan_timestamp": "2026-12-21T14:30:23Z",
+    "detector": {
+      "result": "clean",
+      "observed": "Enabled",
+      "resource": "aws_s3_bucket_versioning.primary",
+      "plan_exit_code": 0
+    }
+  },
+  "after_suspension": {
+    "plan_timestamp": "2026-12-21T14:31:10Z",
+    "detector": {
+      "result": "drift",
+      "saved": "Enabled",
+      "observed": "Suspended",
+      "proposed": "Enabled",
+      "resource": "aws_s3_bucket_versioning.primary",
+      "plan_exit_code": 2
+    }
+  }
+}

@@ -300,6 +300,12 @@ See the [control mapping and run instructions](terraform/primitives/compliant-s3
 
 Used the [F2 workspace and runbook](terraform/labs/f2-brownfield-s3/README.md) to adopt an existing S3 bucket without changing it, then remediate it in a separate apply. The [live evidence summary](evidence/lab-f2/summary.md) records the zero-change import, the failing and passing policy checks, and verification that the sample object survived unchanged.
 
+### Lab F3 — Remote State and Drift Detection as Evidence
+
+**In progress — automation tested locally.** Migrated the [F3 workload](terraform/labs/f3-remote-state-drift/README.md) to a [private, encrypted, versioned S3 backend](terraform/labs/f3-remote-state-drift/state-backend/main.tf) without changing any resources. I then suspended versioning on the empty data bucket outside Terraform, leaving the state bucket protected.
+
+The [live reports](evidence/lab-f3/phase3.json) show why a proposed fix alone isn't proof of drift. The [detector](terraform/labs/f3-remote-state-drift/checks/drift.jq) confirmed that Terraform observed `Enabled → Suspended` and proposed `Suspended → Enabled`. The [evidence summary](evidence/lab-f3/summary.md) explains why the policy gate still passed. I reproduced the finding locally with the [GitHub Actions workflow's](.github/workflows/drift-detection.yml) runner. GitHub OIDC execution, scheduling and remediation remain unverified.
+
 ## End-to-End Evidence Chain
 
 The repository demonstrates a complete compliance engineering chain:
@@ -368,4 +374,4 @@ This repository is a hands-on learning portfolio focused on expanding traditiona
 
 The goal is not simply to reproduce lab instructions, but to understand how compliance requirements can be represented, enforced, tested, and evidenced through engineering workflows.
 
-I completed the core CGE-P course labs with Zed. I’m using Delta for all five community follow-up labs (F1 through F5) to learn how AI-assisted coding works in practice: planning changes, reviewing diffs, and verifying the results with tests.
+I completed the core CGE-P course labs with Zed. I’m using Delta for all five community follow-up labs (F1 through F5). I’ve also been practicing AI-assisted coding with both Claude Code and Codex. I’m learning how to give each tool a well-defined task, review the changes it proposes, and verify the results with tests and Terraform plans.

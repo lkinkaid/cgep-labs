@@ -1,0 +1,30 @@
+{
+  "format_version": "1.2",
+  "complete": true,
+  "errored": false,
+  "variables": {"private_input": {"value": "synthetic input, omit from report"}},
+  "resource_drift": [
+    {
+      "address": "aws_s3_bucket_versioning.primary",
+      "change": {
+        "actions": ["update"],
+        "before": {"bucket": "cgep-f3-data-synthetic", "versioning_configuration": [{"status": "Enabled"}]},
+        "after": {"bucket": "cgep-f3-data-synthetic", "versioning_configuration": [{"status": "Suspended"}]}
+      }
+    }
+  ],
+  "resource_changes": [
+    {
+      "address": "aws_s3_bucket_versioning.primary",
+      "change": {
+        "actions": ["update"],
+        "before": {"bucket": "cgep-f3-data-synthetic", "versioning_configuration": [{"status": "Suspended"}]},
+        "after": {"bucket": "cgep-f3-data-synthetic", "versioning_configuration": [{"status": "Enabled"}]}
+      }
+    },
+    {
+      "address": "aws_s3_bucket.primary",
+      "change": {"actions": ["no-op"]}
+    }
+  ]
+}
