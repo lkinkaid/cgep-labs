@@ -306,6 +306,10 @@ Migrated the [F3 workload](terraform/labs/f3-remote-state-drift/README.md) to a 
 
 The [evidence summary](evidence/lab-f3/summary.md) links a failed GitHub Actions run that detected the deliberate drift and a successful run that verified versioning after remediation. Both used GitHub OIDC and produced sanitized evidence. The nightly schedule was configured but not exercised. The workflow was disabled and the sandbox resources were removed after verification.
 
+### Lab F4 — First Compliant Resource on Azure
+
+The [Azure storage workspace](terraform/primitives/compliant-azure-storage/README.md) extends the shared policy gate to Azure. The [live evidence summary](evidence/lab-f4/summary.md) records a passing plan, an expected SC-28 failure when infrastructure encryption was disabled, verification of the deployed settings, and confirmed teardown.
+
 ## End-to-End Evidence Chain
 
 The repository demonstrates a complete compliance engineering chain:

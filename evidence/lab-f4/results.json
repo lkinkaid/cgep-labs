@@ -1,0 +1,59 @@
+{
+  "run_date_utc": "2026-12-21",
+  "policy_gate": {
+    "compliant_plan": {
+      "exit_code": 0,
+      "results": [
+        {"namespace": "compliance.sc28_azure", "successes": 2, "failures": []},
+        {"namespace": "compliance.ac3_azure", "successes": 1, "failures": []},
+        {"namespace": "compliance.cm6_azure", "successes": 1, "failures": []}
+      ]
+    },
+    "infrastructure_encryption_disabled": {
+      "exit_code": 1,
+      "results": [
+        {
+          "namespace": "compliance.sc28_azure",
+          "successes": 1,
+          "failures": [
+            "[SC-28] azurerm_storage_account.primary: infrastructure encryption is not enabled. Remediation: set infrastructure_encryption_enabled = true."
+          ]
+        },
+        {"namespace": "compliance.ac3_azure", "successes": 1, "failures": []},
+        {"namespace": "compliance.cm6_azure", "successes": 1, "failures": []}
+      ]
+    }
+  },
+  "deployment": {
+    "terraform": {"added": 3, "changed": 0, "destroyed": 0},
+    "storage_account": {
+      "provisioningState": "Succeeded",
+      "tls": "TLS1_2",
+      "infraEncryption": true,
+      "publicBlobs": false,
+      "tags": {
+        "ComplianceScope": "cge-followup-lab",
+        "Environment": "dev",
+        "ManagedBy": "terraform",
+        "Project": "cgep-lab"
+      }
+    },
+    "resource_group_tags": {
+      "ComplianceScope": "cge-followup-lab",
+      "Environment": "dev",
+      "ManagedBy": "terraform",
+      "Project": "cgep-lab"
+    },
+    "blob_service": {
+      "versioning": true,
+      "blobSoftDelete": {"enabled": true, "days": 7},
+      "containerSoftDelete": {"enabled": true, "days": 7}
+    }
+  },
+  "teardown": {
+    "terraform": {"added": 0, "changed": 0, "destroyed": 3},
+    "azure_resource_group_exists": false,
+    "terraform_state_address_count": 0,
+    "verified_at_utc": "2026-12-21T20:55:15Z"
+  }
+}
