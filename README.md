@@ -302,9 +302,9 @@ Used the [F2 workspace and runbook](terraform/labs/f2-brownfield-s3/README.md) t
 
 ### Lab F3 — Remote State and Drift Detection as Evidence
 
-**In progress — automation tested locally.** Migrated the [F3 workload](terraform/labs/f3-remote-state-drift/README.md) to a [private, encrypted, versioned S3 backend](terraform/labs/f3-remote-state-drift/state-backend/main.tf) without changing any resources. I then suspended versioning on the empty data bucket outside Terraform, leaving the state bucket protected.
+Migrated the [F3 workload](terraform/labs/f3-remote-state-drift/README.md) to a [private, encrypted, versioned S3 backend](terraform/labs/f3-remote-state-drift/state-backend/main.tf) without changing any workload resources. I then suspended versioning on the empty data bucket outside Terraform, leaving the state bucket protected.
 
-The [live reports](evidence/lab-f3/phase3.json) show why a proposed fix alone isn't proof of drift. The [detector](terraform/labs/f3-remote-state-drift/checks/drift.jq) confirmed that Terraform observed `Enabled → Suspended` and proposed `Suspended → Enabled`. The [evidence summary](evidence/lab-f3/summary.md) explains why the policy gate still passed. I reproduced the finding locally with the [GitHub Actions workflow's](.github/workflows/drift-detection.yml) runner. GitHub OIDC execution, scheduling and remediation remain unverified.
+The [evidence summary](evidence/lab-f3/summary.md) links a failed GitHub Actions run that detected the deliberate drift and a successful run that verified versioning after remediation. Both used GitHub OIDC and produced sanitized evidence. The nightly schedule was configured but not exercised. The workflow was disabled and the sandbox resources were removed after verification.
 
 ## End-to-End Evidence Chain
 

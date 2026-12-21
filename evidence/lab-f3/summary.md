@@ -33,13 +33,31 @@ The [paired detector reports](phase3.json) come from live plans against the same
 
 Terraform reported the same live change twice in `resource_drift`: once on the bucket and once on its dedicated versioning resource. Only `aws_s3_bucket_versioning.primary` needed an in-place update. Conftest still passed SC-28, AC-3 and the CM-6 **tag** check. None of those rules tests live versioning.
 
-## Phase 4 — automation rehearsal, not a GitHub Actions run
+## Phase 4 — GitHub Actions detection
 
 At `15:25:38Z` I started the [workflow runner](../../terraform/labs/f3-remote-state-drift/checks/run-drift.sh) locally with the sandbox operator's temporary credentials. It initialized a fresh working directory and returned `2` with the same `drift` report as Phase 3. The state bucket's version and delete-marker history, including lock files, was unchanged.
 
 - The workflow passed `actionlint`. The offline tests exercised eight runner cases, including a failed plan, failed JSON export and invalid backend inputs. The evidence step was replayed locally with clean, drift and missing-result inputs.
-- With GitHub access off, the bootstrap plan was a no-op. The opt-in plan proposed three IAM additions and one in-place bucket policy change. It was **not applied**.
+- With GitHub access off, the bootstrap plan was a no-op. After [PR #8](https://github.com/lkinkaid/cgep-labs/pull/8) landed, a fresh opt-in plan added three IAM resources and updated only the state bucket policy to allow the observer to read current state.
 - IAM Access Analyzer reported no findings for the permissions or bucket policy. The trust policy returned one suggestion, `CONFIRM_AUDIENCE_CLAIM_TYPE`: the STS audience already uses single-valued `StringEquals` without a set qualifier.
 - IAM simulation allowed the current state read and bucket-setting reads. State writes, lock-file access, older state versions and changing versioning were implicitly denied. Simulation does not prove that GitHub can assume the role.
 
-No GitHub run, uploaded artifact or scheduled check has been observed. Raw plans, state, identifiers and AWS responses are private. Both buckets remain live, with versioning suspended on the empty data bucket. Remediation and cleanup have not run.
+The two runs used the same revision, `40879a8`, and were manually dispatched. The nightly schedule was configured but not exercised.
+
+| Run | Workflow result | Downloaded detector artifact |
+| --- | --- | --- |
+| [Before remediation](https://github.com/lkinkaid/cgep-labs/actions/runs/50835611963) | Expected failure: OIDC succeeded and the detector failed on the deliberate suspension | `drift`, `Enabled → Suspended → Enabled`, Terraform exit `2` |
+| [After remediation](https://github.com/lkinkaid/cgep-labs/actions/runs/50841016193) | Success | `clean`, observed `Enabled`, Terraform exit `0` |
+
+## Phase 5 — remediation
+
+Applied a reviewed plan with one in-place update to restore data-bucket versioning. S3 confirmed `Enabled`. The first post-apply plan proposed no changes, but the detector correctly rejected it because the bucket's saved versioning snapshot was stale. A reviewed refresh-only apply recorded the restored setting without changing AWS resources. A fresh local plan and the second GitHub run both confirmed the clean baseline.
+
+## Phase 6 — teardown
+
+- Disabled the F3 workflow and confirmed `F3_SCHEDULE_ENABLED` remained unset. Removed the three F3-only Actions secrets.
+- Revoked the observer by removing the F3 role, inline policy, and OIDC provider. Terraform restored the operator-only state bucket policy.
+- Destroyed the four workload resources and confirmed remote workload state was empty. Removed 30 state and lock object versions and delete markers, then destroyed the five bootstrap resources.
+- Both buckets returned `404`, the bootstrap state was empty, and IAM listings confirmed the observer and provider were absent.
+
+The sanitized GitHub artifacts remain attached to the runs. Raw plans, state, identifiers, and AWS responses were kept outside the repository.

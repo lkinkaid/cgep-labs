@@ -355,4 +355,12 @@ validate_policy aws_s3_bucket_policy policy --policy-type RESOURCE_POLICY \
 3. GitHub requires the workflow on the [default branch](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_dispatch). Once published, use **Actions → f3-drift-detection → Run workflow** on `main`. A failed run alone is insufficient: check `drift-evidence-<run ID>-<attempt>/f3-evidence.json` for `detector.result: "drift"`, the expected transition, revision, UTC timestamp and control IDs. An authentication error isn't a drift finding.
 4. Only after verifying the manual run, set the repository **variable** `F3_SCHEDULE_ENABLED` to `true` for daily checks at 06:17 UTC. Leave it unset or `false` otherwise. Keep raw state and plans out of artifacts and logs.
 
-Stop before remediation. After a separately reviewed correction, rerun the workflow to collect the clean result. Disable the schedule before teardown. Remove the observer through the bootstrap root before destroying the buckets, and remove the F3-only GitHub settings.
+Stop before remediation. After a separately reviewed correction, rerun the workflow to collect the clean result. If the detector rejects a no-change plan after the fix, inspect the refresh differences and confirm them against AWS before recording them with a reviewed refresh-only apply.
+
+## Phase 6 — clean up after collecting evidence
+
+Download both sanitized artifacts before teardown. Disable the workflow and confirm no runs are active. Remove only the F3 Actions secrets and leave the schedule flag unset. If repeating the lab, explicitly re-enable the workflow after recreating its sandbox access.
+
+Use the bootstrap root to remove the observer. Move its private `observer.auto.tfvars.json` out of that root (or override the input with JSON `null` via a private variable file), then review the plan: only the F3 IAM resources should be deleted, with an in-place update restoring the operator-only bucket policy. Verify that the provider isn't shared before removing it.
+
+Review and apply the workload destroy plan while remote state is available. Confirm the workload state is empty. In the verified state bucket, remove all versions and delete markers for the state and lock keys, stopping if you find unexpected keys. Destroy the bootstrap last and verify both buckets and the F3 IAM resources are gone. See the [observed results](../../../evidence/lab-f3/summary.md#phase-6--teardown).
