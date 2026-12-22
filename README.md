@@ -310,6 +310,10 @@ The [evidence summary](evidence/lab-f3/summary.md) links a failed GitHub Actions
 
 The [Azure storage workspace](terraform/primitives/compliant-azure-storage/README.md) extends the shared policy gate to Azure. The [live evidence summary](evidence/lab-f4/summary.md) records a passing plan, an expected SC-28 failure when infrastructure encryption was disabled, verification of the deployed settings, and confirmed teardown.
 
+### Lab F5 — Scheduled Evidence Automation
+
+The [F5 collector](terraform/labs/f5-scheduled-evidence/README.md) gathers IAM access-review evidence even when no code ships. The [live evidence summary](evidence/lab-f5/summary.md) records separate manual and one-time scheduled runs that wrote versioned S3 reports, followed by verified teardown. The reports support human review; they don’t show that someone approved access or that a monthly review cycle ran.
+
 ## End-to-End Evidence Chain
 
 The repository demonstrates a complete compliance engineering chain:

@@ -1,0 +1,48 @@
+{
+  "region": "us-east-2",
+  "preflight": {
+    "policy_documents_validated": 5,
+    "access_analyzer_findings": 0,
+    "initial_resources_added": 13
+  },
+  "evidence_bucket": {
+    "versioning_enabled": true,
+    "default_encryption": "AES256",
+    "all_four_public_access_blocks_enabled": true,
+    "public_policy": false
+  },
+  "manual": {
+    "collected_at": "2026-12-22T03:42:49Z",
+    "iam_users": 0,
+    "findings": 0,
+    "matched_independent_iam_inventory": true,
+    "retrieved_encrypted_report_by_version_id": true
+  },
+  "scheduled": {
+    "scheduled_for": "2026-12-22T03:47:00Z",
+    "collected_at": "2026-12-22T03:47:15Z",
+    "scheduler_invocation_attempts": 1,
+    "matched_schedule_time": true,
+    "scheduler_execution_id_present": true,
+    "iam_users": 0,
+    "findings": 0,
+    "matched_independent_iam_inventory": true,
+    "retrieved_distinct_encrypted_report_by_version_id": true
+  },
+  "teardown": {
+    "verified_at": "2026-12-22T03:53:29Z",
+    "monthly_schedule_disabled_before_report_deletion": true,
+    "one_time_schedule_removed_before_report_deletion": true,
+    "report_versions_deleted": 2,
+    "delete_markers_found": 0,
+    "terraform_resources_destroyed": 14,
+    "terraform_state_empty": true,
+    "aws_verified_absent": [
+      "evidence bucket",
+      "Lambda",
+      "schedule group and both schedules",
+      "both IAM roles",
+      "log group"
+    ]
+  }
+}
