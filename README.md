@@ -247,7 +247,9 @@ Implemented portions of a Google Cloud security baseline including:
 
 The Organization Policy portion of the lab could not be completed because the available GCP environments did not grant the required `orgpolicy.policies.create` permission.
 
-This limitation is intentionally documented rather than bypassed or represented as completed.
+The [personal sandbox runbook](terraform/baselines/gcp/README.md#run-in-a-personal-project-no-organization-required) follows the CGE-GCP specialization's project-only setup for WIF and audit logging. Organization Policy is staged and [tested with mocked plans](terraform/baselines/gcp/README.md#check-the-plans-without-gcp); the live enforcement check remains an explicit opt-in that requires an organization.
+
+The [live verification summary](evidence/lab-5-4/summary.md) records the successful keyless GitHub run and the audit logging configuration observed in the sandbox.
 
 Implementation:
 
